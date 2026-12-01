@@ -22,7 +22,7 @@
 
 ---
 
-**OmniEVIE-4B** is a 4.5B-parameter unified multi-modal, multi-vector retrieval model by **Tencent IMA Product Center** and **Tencent Youtu Lab**, ranking **#1 on the [MMEB-Leaderboard](https://huggingface.co/spaces/TIGER-Lab/MMEB-Leaderboard) (excluding audio)** across 190 tasks (also **#1** overall in Visual Doc `84.70`, Text `52.97`, and Agent `54.14`). From a single checkpoint, it bridges two retrieval modes: **Full** keeps every token at uncompressed **2048D** precision (**60.68**), while **Compressed** distills each page, image, or video via **Prefix-MRL** and spatio-temporal clustering (**ST-HAC**) into at most **128 × 64D `int8` vectors** (`≤ 9,472 bytes/record`, **8.82 GiB per 1M records**) — holding **60.06** while sweeping a million records in **54.2 ms** on a single CPU thread and tracing every hit straight back to the page region or video second where the answer lives.
+**OmniEVIE-4B** is a 4.5B-parameter unified multi-modal, multi-vector retrieval model by **Tencent IMA Product Center** and **Tencent Youtu Lab**, ranking **#1 on the [MMEB-Leaderboard](https://huggingface.co/spaces/TIGER-Lab/MMEB-Leaderboard) (excluding audio)** across 190 tasks (also **#1** overall in Visual Doc `84.70`, Text `52.97`, and Agent `54.14`). From a single checkpoint, it bridges two retrieval modes: **Full** keeps every token at uncompressed **2048D** precision (**60.68**), while **Compressed** distills each page, image, or video via **Prefix-MRL** and spatio-temporal clustering (**ST-HAC**) into at most **128 × 64D `int8` vectors** (`≤ 9,472 bytes/record`, **8.82 GiB per 1M records**) — holding **60.06** while sweeping a million records in **55.0 ms** on a single CPU thread and tracing every hit straight back to the page region or video second where the answer lives.
 
 For complete methodology and analysis, read the [**Technical Report (arXiv:2611.32203)**](https://arxiv.org/abs/2611.32203).
 
@@ -76,7 +76,7 @@ Compressing a 966-patch document page into 128 `int8` clusters preserves crisp w
 | **Modalities** | Text · Natural Image · Visual Document · Native Video · Agent / Tool / GUI / Memory |
 | **Elastic Dimensions** | Single Prefix-MRL head supporting `{64, 128, 256, 512, 1024, 2048}` dimensions at runtime |
 | **Index Footprint** | `≤ 128 × 64D int8` via ST-HAC — **8.82 GiB / 1M records** (down to 2.15 GiB at `K=32`) |
-| **Search Latency** | **54.2 ms** (1M) / **120.2 ms** (5M) on a single CPU thread via three-stage search |
+| **Search Latency** | **55.0 ms** (1M) / **104.9 ms** (5M) on a single CPU thread via three-stage search |
 | **Evidence Localization** | Direct page bounding box & video timestamp interval from retrieval `argmax` |
 | **License** | Apache-2.0 (`LICENSE.txt`) |
 
@@ -91,7 +91,7 @@ Text windows, document pages, and video segments share one spatio-temporal guide
 
 <p align="center">
   <img src="assets/fig5_three_stage.png" width="96%" alt="Three-Stage Retrieval Funnel and Latency"/><br/>
-  <sub><i>Three-stage retrieval funnel on 1M records (14.6 ms coarse + 19.7 ms Hamming + 19.9 ms int8 = 54.2 ms single-thread CPU).</i></sub>
+  <sub><i>Three-stage retrieval funnel on 1M records (14.9 ms coarse + 19.9 ms Hamming + 20.2 ms int8 = 55.0 ms single-thread CPU).</i></sub>
 </p>
 
 | Input | Encoding & ST-HAC Pooling |
@@ -230,10 +230,10 @@ wrote 3 documents to index.pt
 
 | Method | 100K | 1M | 5M | Speedup vs. Full `int8` (1M) |
 |---|---:|---:|---:|---:|
-| Full `int8` MaxSim | 1,657 | 12,781 | 63,892 | 1.0× |
-| Exact Single-Vector (`d=4096`) | 60.9 | 604.0 | 3,039 | 21.2× |
-| Exact Single-Vector (`d=2048`) | 34.6 | 331.0 | 1,666 | 38.6× |
-| **OmniEVIE-4B Three-Stage (`N1=5000, N2=1000`)** | **41.9** | **54.2** | **120.2** | **236×** |
+| Full `int8` MaxSim | 1,452 | 13,840 | 71,293 | 1.0× |
+| Exact Single-Vector (`d=4096`) | 61.5 | 613.3 | 3,067 | 22.6× |
+| Exact Single-Vector (`d=2048`) | 36.0 | 339.8 | 1,699 | 40.7× |
+| **OmniEVIE-4B Three-Stage (`N1=5000, N2=1000`)** | **41.6** | **55.0** | **104.9** | **251×** |
 
 ---
 
