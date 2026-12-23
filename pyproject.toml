@@ -28,6 +28,7 @@ Paper = "https://arxiv.org/abs/2611.32203"
 
 [project.optional-dependencies]
 eval = ["pyarrow>=18.0.0"]
+server = ["fastapi>=0.110.0", "uvicorn>=0.29.0"]
 test = ["pytest"]
 
 [project.scripts]
